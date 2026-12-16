@@ -1,60 +1,149 @@
-# Senior Data Engineer Tech Task
+# JSONPlaceholder ETL Pipeline
 
-## Introduction
-This technical challenge is designed to test your expertise in Python and SQL for ETL. 
+## Project Overview
 
-As a Senior Data Engineer, your task is to design a robust ETL pipeline to extract data from an open source API, carry out specified transformations (alternatively, transformations after loading), and load the data into a local database (open for your choice e.g. sqlite3) for analysis. Specifically, you will work with JSONPlaceholder (https://jsonplaceholder.typicode.com/) to simulate working with data from a simple blogging platform.
+This project implements an end-to-end ETL pipeline using the JSONPlaceholder REST API.
 
-**!!! NOTE: You are not required to spend more than 1.5 Hrs on this task. You are not expected to fully complete this task in this timeframe so if you get stuck, simply proceed with another part of this task and note in your README what steps you would have taken to complete the task.**
+The pipeline extracts posts and users, validates and transforms the data, enriches posts with user information, and loads the processed records into PostgreSQL.
 
-## Getting Started
-1. Read through all the instructions before starting.
-2. Clone this repository. Placeholder directories and files have been created to get you started.
-3. Set up a new Python virtual environment and install required dependencies.
-4. Follow the instructions outlined in the [Task Details](#task-details) section.
-   1. [ETL Challenge](#etl-challenge) - Build an ETL pipeline using Python and SQL.
-   2. [Analysis Challenge](#analysis-challenge) - Write SQL queries to answer the posed questions
-5. Write unit tests to cover your code.
+## Architecture
 
-## Task Details
-### ETL Challenge
+JSONPlaceholder API → Python Extraction → Data Transformation → PostgreSQL
 
-You may opt to use ELT processes instead of ETL. If you do, use your personal judgement on which steps should follow the 'Load' Step.
+## Technology Stack
 
-1. **Extract**: Retrieve all posts and user data from the `/posts` and `/users` endpoints of JSONPlaceholder API.
-2. **Transform**:
-   - Parse any embedded JSON structures into a format suitable for your database.
-   - Add a computed `status` field to posts: if a post body exceeds 150 characters, set `status` to `lengthy`, and `concise` otherwise.
-   - Combine posts with user details based on `userId` to create enriched post records.
-3. **Load**:
-   - In your database, load the data into table(s) prefixed with your initials, e.g. John Smith will create tables prefixed `js_` 
+- Python
+- REST API
+- Requests
+- SQLAlchemy
+- PostgreSQL
+- JSONB
+- Pytest
+- pgAdmin 4
 
-### Analysis Challenge
-Write SQL queries to answer the following questions:
-1. Find the top 5 users that post the longest posts (excl. the post title).
-2. For each of these top 5 users, calculate their average post length (incl. the post title).
-3. Identify the day of the week when the most `lengthy` posts are created (mock date using the `id` of posts as the day offset from the UNIX epoch).
+## Project Structure
 
-Make sure that your queries can be run against the database created in the ETL.
+```text
+SeniorDataEngineerTechTask/
+│
+├── evidence/
+│   └── evidence.txt
+│
+├── etl_pipeline/
+│   ├── __init__.py
+│   ├── api_client.py
+│   ├── config.py
+│   ├── transform_data.py
+│   ├── load_to_database.py
+│   ├── main.py
+│   └── requirements.txt
+│
+├── sql/
+│   ├── schema_setup.sql
+│   ├── sample_queries.sql
+│   └── sample_queries_answers.md
+│
+├── test/
+│   ├── __init__.py
+│   ├── test_api_client.py
+│   ├── test_transform_data.py
+│   └── test_load_to_database.py
+│
+├── .env
+├── .gitignore
+└── README.md
+```
 
-## Deliverables
-1. [ ] **Python ETL** - A Python ETL pipeline script `main.py` that is ready to run.
-2. [ ] **Unit Tests** - A collection of unit tests for your ETL pipeline.
-3. [ ] **SQL** - SQL schema creation file and any additional SQL query files.
-4. [ ] **SQL Answers** - Answers to the SQL analysis challenge questions in a Markdown file, including the SQL queries used.
-5. [ ] **Evidence** - Evidence of successful ETL processing, such as unit test outputs, screenshots, and data files.
-6. [ ] **README** - A detailed README.md that includes all required documentation.
-7. [ ] Any additional documentation you think would be helpful for understanding your approach.
+## ETL Process
 
-## Evaluation Criteria
-1. [ ] **Code Quality**: Efficient data manipulation with Python and SQL. Clear, well-structured code that follows best practice to a reasonable extent.
-2. [ ] **SQL Proficiency**: Demonstrate query optimization and complexity in SQL through the analysis challenge.
-3. [ ] **Error Handling**: Gracefully handle potential errors or irregularities in inputs.
-4. [ ] **Testing**: Include unit tests to verify each part of the ETL process.
-5. [ ] **Documentation**: A clear README.md that explains setup, execution, any assumptions made, and any other information you would include in a README.
+### 1. Extraction
 
-## How To Submit Your Solution
-Fork the repository.
-Branch this repository following this format `applicant-[yourGithubUsername]`, e.g. user `john-smith` should create a branch `applicant-john-smith`. Commit your changes to your branch, and send a pull request to the main branch. We will review your submission and get back to you with our feedback.
+- Extract posts from `/posts`.
+- Extract users from `/users`.
+- Validate API responses and required fields.
+- Handle HTTP and JSON parsing errors.
 
-Good luck!
+### 2. Transformation
+
+- Validate incoming records.
+- Preserve nested user address and company information.
+- Calculate post body length.
+- Calculate total post length, including title.
+- Classify posts:
+  - `lengthy`: Body length greater than 150 characters.
+  - `concise`: Body length of 150 characters or less.
+- Enrich posts with user name, username, and email using userId.
+
+### 3. Loading
+
+- Load users into `teja_users`.
+- Load enriched posts into `teja_posts`.
+- Store nested user objects using PostgreSQL JSONB.
+- Use PostgreSQL UPSERT to support repeatable execution.
+- Use a database transaction to maintain consistency.
+
+## Database Configuration
+
+Create a PostgreSQL database named:
+
+`SeniorDataEngineerTechTask`
+
+Create a `.env` file in the project root:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=SeniorDataEngineerTechTask
+DB_USER=postgres
+DB_PASSWORD=your_password
+```
+
+Never commit the `.env` file.
+
+## Installation
+
+Install the project dependencies:
+
+```bash
+pip install -r etl_pipeline/requirements.txt
+```
+
+Execute `sql/schema_setup.sql` in pgAdmin to create the required tables.
+
+## Run the Pipeline
+
+From the project root:
+
+```bash
+python -m etl_pipeline.main
+```
+
+## Run Unit Tests
+
+```bash
+pytest -v
+```
+
+## SQL Analysis
+
+The project includes three analytical queries:
+
+1. Top five users with the longest individual post bodies.
+2. Average post length for those five users, including titles.
+3. Weekday with the highest number of lengthy posts, using post IDs as day offsets from the Unix epoch.
+
+Refer to `sql/sample_queries.sql` and `sql/sample_queries_answers.md`.
+
+## Key Results
+
+- 100 posts extracted and processed.
+- 10 users extracted and processed.
+- 62 lengthy posts.
+- 38 concise posts.
+- Wednesday had the highest number of lengthy posts, with 12.
+
+## Testing
+
+Unit tests cover API extraction, data transformation, and database loading.
+
+See `_evidence/evidence.txt` for execution evidence and final test results.

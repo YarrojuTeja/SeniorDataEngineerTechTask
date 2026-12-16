@@ -1,1 +1,45 @@
-Placeholder for any evidence you would like to supply.
+Placeholder for
+# ETL Assignment – Execution Evidence
+
+## 1. API Extraction
+- API source: https://jsonplaceholder.typicode.com/
+- Posts extracted: 100
+- Users extracted: 10
+- API extraction tests: 7 passed
+
+## 2. Data Transformation
+- Users transformed: 10
+- Posts transformed and enriched: 100
+- Lengthy posts: 62
+- Concise posts: 38
+- Transformation includes:
+  - Nested JSON structure preservation
+  - User enrichment using userId
+  - Body length calculation
+  - Total post length calculation
+  - Post classification
+- Transformation unit tests: 10 passed.
+
+## 3. PostgreSQL Database Loading
+- Database: jsonplaceholder_etl
+- Users table: public.teja_users
+- Posts table: public.teja_posts
+- Users loaded: 10
+- Posts loaded: 100
+- Database loader tests: 5 passed
+
+## 4. Idempotency Validation
+- Executed the ETL loading process twice.
+- Verified that record counts remained unchanged.
+- Confirmed that duplicate records were not created.
+
+## 5. SQL Analysis
+- Q1: Top 5 users ranked by longest individual post body.
+- Q2: Average post length for the selected five users, including titles.
+- Q3: Wednesday had the highest number of lengthy posts, with 12.
+
+## 6. Final Validation
+- Main ETL pipeline: Executed successfully.
+- SQL queries: Executed successfully in pgAdmin.
+- Full pytest suite: 22 passed, 0 failed.
+
