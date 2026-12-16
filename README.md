@@ -98,7 +98,6 @@ DB_USER=postgres
 DB_PASSWORD=your_password
 ```
 
-Never commit the `.env` file.
 
 ## Installation
 
